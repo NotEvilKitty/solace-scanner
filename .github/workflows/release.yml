@@ -20,18 +20,14 @@ jobs:
       ZIP: 'Solace_Scanner'
       SIGNPATH_ENABLED: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
+      - uses: actions/checkout@v5
 
       - name: Build
         run: dotnet build -c Release -o build
 
       - name: Upload unsigned exe
         id: upload-unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: unsigned
           path: build/${{ env.EXE }}
@@ -72,7 +68,7 @@ jobs:
           Get-Content notes.md
 
       - name: Upload package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: package
           path: ${{ env.ZIP }}.zip

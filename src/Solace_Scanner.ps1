@@ -33,7 +33,7 @@ param(
     [switch]$NoElevate
 )
 
-$ScriptVersion = '1.1.3'
+$ScriptVersion = '1.1.4'
 $ReportName    = 'Solace Scanner Report.txt'
 
 $ErrorActionPreference = 'Continue'

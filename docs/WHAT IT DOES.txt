@@ -1,7 +1,7 @@
 SOLACE SCANNER - WHAT IT DOES, STEP BY STEP
 ===========================================
 Solace  |  by NotEvilKitty  |  https://solaceclient.com
-Version 1.1.2 - for Windows 10 and Windows 11
+Version 1.1.4 - for Windows 10 and Windows 11
 
 WHAT THE EXE IS
 "Solace Scanner.exe" contains the scanner script and Solace's own scan engine

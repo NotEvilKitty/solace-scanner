@@ -2,7 +2,7 @@
 
 A read-only threat scanner for Minecraft players. It looks for token stealers, RATs, miners, infected mods and the hiding places malware uses, then writes one clear report.
 
-Made by **NotEvilKitty** for **Solace** — [solaceclient.com](https://solaceclient.com). Version **1.1.3**. Works on Windows 10 and 11.
+Made by **NotEvilKitty** for **Solace** — [solaceclient.com](https://solaceclient.com). Version **1.1.4**. Works on Windows 10 and 11.
 
 ## Is it safe?
 
