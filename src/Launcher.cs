@@ -1,4 +1,4 @@
-// Solace tools - single-file launcher (template).
+// Solace Scanner - single-file launcher.
 // The PowerShell script is embedded inside this exe. On start it is written to
 // %LOCALAPPDATA%\<app folder>\app\ and run with Windows PowerShell in this window.
 // Nothing is downloaded or uploaded.
@@ -8,20 +8,20 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 
-[assembly: AssemblyTitle("@TITLE@")]
-[assembly: AssemblyDescription("@DESC@")]
+[assembly: AssemblyTitle("Solace Scanner")]
+[assembly: AssemblyDescription("Solace Scanner - read-only threat scanner")]
 [assembly: AssemblyCompany("Solace")]
-[assembly: AssemblyProduct("@TITLE@")]
+[assembly: AssemblyProduct("Solace Scanner")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 NotEvilKitty - solaceclient.com")]
 [assembly: AssemblyTrademark("Solace")]
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.1.3.0")]
+[assembly: AssemblyFileVersion("1.1.3.0")]
 
 static class Program
 {
-    const string ScriptName = "@SCRIPT@";
-    const string Title = "@TITLE@";
-    const string LogName = "@REPORT@";
+    const string ScriptName = "Solace_Scanner.ps1";
+    const string Title = "Solace Scanner";
+    const string LogName = "Solace Scanner Report.txt";
 
     static string LogPath()
     {
@@ -61,7 +61,7 @@ static class Program
 
     static string ExtractScript()
     {
-        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "@APPDIR@");
+        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Solace-Scanner");
         string dir = Path.Combine(root, "app");
         Directory.CreateDirectory(dir);
         byte[] data;

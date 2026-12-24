@@ -1,0 +1,84 @@
+name: Build and release
+
+# Push a tag like v1.2.0 to build, sign (once SignPath is set up) and publish a release.
+# "Run workflow" on the Actions tab builds a test copy without publishing.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      EXE: 'Solace Scanner.exe'
+      PKG: 'Solace Scanner'
+      ZIP: 'Solace_Scanner'
+      SIGNPATH_ENABLED: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build
+        run: dotnet build -c Release -o build
+
+      - name: Upload unsigned exe
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: build/${{ env.EXE }}
+          if-no-files-found: error
+
+      - name: Sign with SignPath
+        if: env.SIGNPATH_ENABLED == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: solace-scanner
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $exe = if (Test-Path signed) { Get-ChildItem signed -Recurse -Filter '*.exe' | Select-Object -First 1 } else { Get-Item "build/$env:EXE" }
+          $dir = "pkg/$env:PKG"
+          New-Item -ItemType Directory $dir -Force | Out-Null
+          Copy-Item $exe.FullName $dir
+          Copy-Item docs/*.txt $dir
+          Compress-Archive -Path $dir -DestinationPath "$env:ZIP.zip" -Force
+          $hash = (Get-FileHash "$dir/$env:EXE" -Algorithm SHA256).Hash
+          $signed = if (Test-Path signed) { 'Yes, by SignPath Foundation' } else { 'Not yet' }
+          @(
+            "Download the zip, extract it, and run the exe.", "",
+            "SHA256 of $($env:EXE):", "", "    $hash", "",
+            "Check it in PowerShell:", "", "    Get-FileHash '.\$($env:EXE)'", "",
+            "Code signed: $signed", "",
+            "Built by GitHub Actions from commit $env:GITHUB_SHA. See the Code signing policy in the repo."
+          ) | Set-Content notes.md
+          if (Test-Path signed) { Add-Content notes.md @("", "Free code signing provided by SignPath.io, certificate by SignPath Foundation.") }
+          Get-Content notes.md
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: ${{ env.ZIP }}.zip
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME "$env:ZIP.zip" --title $env:GITHUB_REF_NAME --notes-file notes.md
