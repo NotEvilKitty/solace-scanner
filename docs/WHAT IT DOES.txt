@@ -1,0 +1,119 @@
+SOLACE SCANNER - WHAT IT DOES, STEP BY STEP
+===========================================
+Solace  |  by NotEvilKitty  |  https://solaceclient.com
+Version 1.1.2 - for Windows 10 and Windows 11
+
+WHAT THE EXE IS
+"Solace Scanner.exe" contains the scanner script and Solace's own scan engine
+(a fast file-content scanner and a .jar reader).
+It writes the script to %LOCALAPPDATA%\Solace-Scanner\app\ and runs it with
+Windows PowerShell. It is READ-ONLY: it never deletes, moves or changes files
+or settings. Nothing is uploaded; no internet is needed (except optional
+Defender definition updates).
+
+---------------------------------------------------------------------------
+STEP 1 - SECURITY STATUS
+- Which antivirus is on, Defender real-time protection, definitions age,
+  tamper protection, firewall, UAC.
+- Policies that switch Defender off, and risky Defender exclusions
+  (malware adds these so it is not scanned).
+
+STEP 2 - MICROSOFT DEFENDER SCAN (admin)
+- Updates Defender definitions, then runs a Quick scan (or Full scan).
+- Lists Defender detections from the last 60 days (name, severity, what
+  Defender did, file).
+- If another antivirus (like 360) is active, Defender cannot scan - the
+  report tells you to run that antivirus' full scan.
+
+STEP 3 - PROGRAMS THAT START WITH WINDOWS
+- Run / RunOnce registry keys, Startup folders, Winlogon, Image File
+  Execution Options (program hijacks), AppInit DLLs, WMI event subscriptions.
+- Each program is checked: digital signature, where it lives (Temp, AppData,
+  fake "Windows" folders), fake system names (svchost.exe in AppData),
+  hidden files, double extensions (.pdf.exe), script hosts (wscript/mshta),
+  hidden or encoded PowerShell, Java .jar auto-start, miner settings, and
+  programs that start from several places at once.
+
+STEP 4 - SCHEDULED TASKS
+- Every task action is checked the same way. Fake "Microsoft" tasks that
+  run files from user folders are flagged.
+
+STEP 5 - SERVICES
+- Non-Windows services, especially ones that run from user folders.
+
+STEP 6 - RUNNING PROGRAMS
+- Fake Windows names, unsigned programs in user folders, CPU-heavy unsigned
+  programs (possible miners). For flagged ones, the IP addresses they are
+  connected to are listed. Command lines are shown with secrets hidden (***).
+
+STEP 7 - DISCORD
+- Checks Discord's core file (discord_desktop_core\index.js). It should be one
+  line. Token stealers add code here so they can steal your login again and
+  again. Also flags unknown files next to it. Client mods (BetterDiscord,
+  Vencord) are reported separately. Your Discord token is NEVER read.
+
+STEP 8 - MINECRAFT MODS AND CLIENTS
+- Finds .jar files in .minecraft, Modrinth, Prism, CurseForge, GDLauncher,
+  ATLauncher, Lunar profiles, Feather, plus Downloads, Desktop, AppData, Temp.
+- Reads the code inside each jar (and jars inside jars) for: Discord webhooks,
+  Telegram bots, Discord/browser token folders, browser saved logins,
+  launcher account files, session tokens, IP lookups, upload sites,
+  startup persistence, and known fractureiser malware addresses.
+- Gives each jar a level. A webhook + token reading together = CRITICAL.
+
+STEP 9 - COMMON HIDING PLACES
+- Programs and scripts in AppData, Temp, ProgramData, Public and the Startup
+  folders (Full scan goes deeper and adds Downloads/Desktop).
+
+STEP 10 - SOLACE DEEP SCAN (our own engine - works even if Defender misses it)
+- Opens every program and script (.exe .dll .scr .vbs .js .bat .ps1 .py ...)
+  in AppData, Temp, ProgramData, Public, Startup, Downloads, Desktop,
+  Documents, plus every program found in steps 3-6.
+  Full scan: every program and script on ALL drives (Windows folder skipped).
+- Reads the file's code (normal and Unicode text) in one fast pass and looks
+  for what stealers, RATs and droppers contain:
+    Discord webhooks, Telegram bots, upload sites, Discord token storage,
+    browser saved logins/cookies, crypto wallets, Minecraft/Steam/Telegram/
+    Roblox logins, known RAT/stealer family names (AsyncRAT, XWorm, RedLine,
+    Lumma, Blank Grabber...), Defender switch-off commands, anti-analysis
+    checks, startup persistence, hidden/encoded PowerShell, droppers,
+    Python/Node packed programs, keyloggers.
+- A file that COLLECTS logins AND SENDS data out is marked CRITICAL.
+- Files signed by a real publisher get a big trust bonus; Microsoft-signed
+  files are skipped. Results merge with the other checks (one item per file).
+
+STEP 11 - SYSTEM TAMPERING
+- Hosts file entries that block antivirus or redirect logins.
+- Proxy settings. Browser shortcuts changed to load extensions or debug ports.
+- New or strange administrator accounts.
+
+RESULT
+- VERDICT: THREATS FOUND / DANGEROUS ITEMS / SUSPICIOUS ITEMS / NO THREATS FOUND
+- Levels: CRITICAL (known threat / stealer behaviour), HIGH (very likely bad),
+  MEDIUM (unusual, often harmless - check it).
+- Every item shows WHY it was flagged, the file, the signer and its SHA256
+  (paste into virustotal.com to see what antivirus programs say).
+- A "What to do" list made for what was found.
+- Optional at the end (only if threats were found): start Microsoft Defender
+  Offline scan. It restarts the PC and asks twice first.
+
+---------------------------------------------------------------------------
+LIMITS (honest)
+- It finds known tricks and asks Defender to scan, but brand-new malware or a
+  perfect rootkit can hide from any scanner. "No threats found" is not a
+  100% guarantee.
+- MEDIUM items are often normal programs. Check them before deleting.
+- It does not delete anything. Remove threats with Defender/your antivirus,
+  delete flagged mods yourself, or reset the PC.
+
+PRIVACY
+- Never reads passwords, tokens, cookies, browser data, Discord messages or
+  personal files. Mod files and Discord's program file are read only to look
+  for stealer code.
+- The report shortens user folder paths to %USERPROFILE% and hides secrets in
+  command lines. Nothing is sent anywhere.
+
+FILES IT USES
+- Desktop:  Solace Scanner Report.txt   (the only file you need)
+- %LOCALAPPDATA%\Solace-Scanner\app\      the script the exe runs
+- Temp list files during the jar check (deleted after).

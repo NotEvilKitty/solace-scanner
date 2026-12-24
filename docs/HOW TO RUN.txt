@@ -1,0 +1,32 @@
+SOLACE SCANNER - HOW TO RUN
+===========================
+Solace  |  by NotEvilKitty  |  https://solaceclient.com
+
+Works on: Windows 10 and Windows 11.
+Needs:    nothing extra. Admin is recommended (it asks).
+Time:     Quick scan about 5-15 minutes. Full scan 30 minutes to 2+ hours.
+
+STEPS
+1. Right-click the zip > "Extract All" > Extract.
+2. Double-click "Solace Scanner.exe".
+3. If you see "Windows protected your PC": click "More info", then "Run anyway".
+4. It asks "Restart this tool as administrator?" - press Enter (yes) and click Yes.
+   Without admin, the Defender scan and some checks are skipped.
+5. Choose:
+     1 = Quick scan  (start with this)
+     2 = Full scan   (Microsoft Defender checks every file - takes long)
+6. Wait. You can keep using the PC. Keep the window open.
+7. Read the VERDICT at the end. Press Enter to close.
+
+YOUR REPORT
+- One file on your Desktop: "Solace Scanner Report.txt"
+- Top: verdict + what to do + every threat found and WHY it was flagged.
+- Bottom: detailed log for Solace staff.
+- Send it to Solace staff if you need help.
+
+IF THREATS ARE FOUND
+- First change your passwords from ANOTHER device (phone): Discord, email,
+  Microsoft/Minecraft, browser-saved accounts. Turn on 2-step verification.
+- Follow the "What to do" list at the top of the report.
+- At the end the tool can start a "Microsoft Defender Offline scan" (the PC
+  restarts and scans before Windows loads). It asks twice before doing it.
